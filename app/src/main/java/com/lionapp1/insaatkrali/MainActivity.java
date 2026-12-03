@@ -12,7 +12,7 @@ import java.text.NumberFormat;
 import java.util.Locale;
 
 public class MainActivity extends Activity {
-    int money=2500000, day=1, reputation=10, workers=3, level=1, projectStage=0;
+    int money=2500000, day=1, reputation=10, workers=3, level=1, projectStage=0, constructionProgress=0;
     boolean hasLand=false, project=false, loanActive=false;
     String projectName="Çankaya Aile Apartmanı", screen="home";
     final int[] stageCosts={350000,520000,410000,260000};
@@ -24,8 +24,8 @@ public class MainActivity extends Activity {
 
     @Override public void onCreate(Bundle b){super.onCreate(b);getWindow().setStatusBarColor(bg);getWindow().setNavigationBarColor(bg);getWindow().getDecorView().setSystemUiVisibility(0);prefs=getSharedPreferences("career",0);load();show("home");}
     String cash(int n){return NumberFormat.getCurrencyInstance(new Locale("tr","TR")).format(n);}
-    void save(){prefs.edit().putInt("money",money).putInt("day",day).putInt("rep",reputation).putInt("workers",workers).putInt("level",level).putInt("stage",projectStage).putBoolean("land",hasLand).putBoolean("project",project).putBoolean("loan",loanActive).putString("pname",projectName).apply();}
-    void load(){money=prefs.getInt("money",money);day=prefs.getInt("day",day);reputation=prefs.getInt("rep",reputation);workers=prefs.getInt("workers",workers);level=prefs.getInt("level",level);projectStage=prefs.getInt("stage",projectStage);hasLand=prefs.getBoolean("land",false);project=prefs.getBoolean("project",false);loanActive=prefs.getBoolean("loan",false);projectName=prefs.getString("pname",projectName);}
+    void save(){prefs.edit().putInt("money",money).putInt("day",day).putInt("rep",reputation).putInt("workers",workers).putInt("level",level).putInt("stage",projectStage).putInt("workProgress",constructionProgress).putBoolean("land",hasLand).putBoolean("project",project).putBoolean("loan",loanActive).putString("pname",projectName).apply();}
+    void load(){money=prefs.getInt("money",money);day=prefs.getInt("day",day);reputation=prefs.getInt("rep",reputation);workers=prefs.getInt("workers",workers);level=prefs.getInt("level",level);projectStage=prefs.getInt("stage",projectStage);constructionProgress=prefs.getInt("workProgress",0);hasLand=prefs.getBoolean("land",false);project=prefs.getBoolean("project",false);loanActive=prefs.getBoolean("loan",false);projectName=prefs.getString("pname",projectName);}
     TextView text(String s,int size,int color){TextView t=new TextView(this);t.setText(s);t.setTextSize(size);t.setTextColor(color);t.setTypeface(Typeface.create("sans-serif",Typeface.NORMAL));t.setIncludeFontPadding(false);return t;}
     GradientDrawable shape(int color,int radius){GradientDrawable d=new GradientDrawable();d.setColor(color);d.setCornerRadius(radius);return d;}
     LinearLayout vertical(){LinearLayout l=new LinearLayout(this);l.setOrientation(1);return l;}
@@ -41,7 +41,7 @@ public class MainActivity extends Activity {
         nav=horizontal();nav.setBackground(shape(panel,22));String[] names={"Şehir","Projeler","Şirket","Banka"};String[] ids={"home","projects","company","bank"};String[] icons={"⌂","▦","♙","₺"};
         for(int i=0;i<names.length;i++){final String id=ids[i];LinearLayout item=vertical();item.setGravity(Gravity.CENTER);item.setPadding(2,11,2,10);TextView ic=label(icons[i],19,id.equals(page)?gold:muted,true);ic.setGravity(Gravity.CENTER);TextView nm=label(names[i],10,id.equals(page)?white:muted,true);nm.setGravity(Gravity.CENTER);item.addView(ic);LinearLayout.LayoutParams nl=new LinearLayout.LayoutParams(-1,-2);nl.topMargin=4;item.addView(nm);item.setBackground(id.equals(page)?shape(panel2,16):shape(Color.TRANSPARENT,16));item.setOnClickListener(v->show(id));nav.addView(item,new LinearLayout.LayoutParams(0,-2,1));}
         LinearLayout.LayoutParams np=new LinearLayout.LayoutParams(-1,-2);np.bottomMargin=4;root.addView(nav,np);setContentView(root);
-        if(page.equals("home"))home();else if(page.equals("projects"))projects();else if(page.equals("company"))company();else if(page.equals("bank"))bank();
+        if(page.equals("home"))home();else if(page.equals("projects"))projects();else if(page.equals("company"))company();else if(page.equals("bank"))bank();if(workRunning)handler.postDelayed(workTick,1000);
     }
     void gap(int h){View v=new View(this);content.addView(v,new LinearLayout.LayoutParams(1,h));}
     void card(String title,String body){LinearLayout box=vertical();box.setBackground(shape(panel,20));box.setPadding(16,16,16,16);box.addView(label(title,16,white,true));TextView d=text(body,13,muted);d.setLineSpacing(4,1.0f);d.setPadding(0,9,0,0);box.addView(d);LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,-2);lp.bottomMargin=12;content.addView(box,lp);}
@@ -55,15 +55,15 @@ public class MainActivity extends Activity {
         hero("Şirket merkezi","Şehrin yeni patronu sensin.","Arsanı al, ekibini kur ve şehrin siluetini değiştirecek projelere imza at.");
         section("ŞİRKETİN");stat("İTİBAR  •  SEVİYE  •  EKİP",reputation+"     /     "+level+"     /     "+workers+" kişi");gap(14);
         section("ŞANTİYE DURUMU");card(project?"AKTİF PROJE  ·  "+projectName:"YENİ BAŞLANGIÇ",project?stages[Math.min(projectStage,4)]+"\nProje ilerlemesi: "+(projectStage*25)+"%":"Henüz şantiyen yok. Projeler ekranından ilk arsana yatırım yap.");
-        if(project){TextView p=text("İNŞAAT İLERLEMESİ",11,muted);content.addView(p);ProgressBar bar=new ProgressBar(this,null,android.R.attr.progressBarStyleHorizontal);bar.setMax(4);bar.setProgress(projectStage);bar.setProgressTintList(android.content.res.ColorStateList.valueOf(gold));bar.setProgressBackgroundTintList(android.content.res.ColorStateList.valueOf(panel2));LinearLayout.LayoutParams bp=new LinearLayout.LayoutParams(-1,8);bp.topMargin=10;bp.bottomMargin=14;content.addView(bar,bp);}
-        action("GÜNÜ İLERLET  →",()->{day++;if(project&&projectStage<4)money=Math.max(0,money-workers*1800);refresh();});
+        if(project){progressLabel=text("ŞANTİYE İLERLEMESİ  ·  "+constructionProgress+"%",11,muted);content.addView(progressLabel);workBar=new ProgressBar(this,null,android.R.attr.progressBarStyleHorizontal);workBar.setMax(100);workBar.setProgress(constructionProgress);workBar.setProgressTintList(android.content.res.ColorStateList.valueOf(gold));workBar.setProgressBackgroundTintList(android.content.res.ColorStateList.valueOf(panel2));LinearLayout.LayoutParams bp=new LinearLayout.LayoutParams(-1,8);bp.topMargin=10;bp.bottomMargin=14;content.addView(workBar,bp);}
+        action("GÜNÜ İLERLET  →",()->{if(workRunning){msg("Şantiye çalışırken gün ilerletme kullanılamaz.");return;}day++;money=Math.max(0,money-workers*1800);refresh();});
         secondary("Projeler ekranına git",()->show("projects"));
     }
     void projects(){
         hero("Yatırım ve inşaat","Projeni hayata geçir.","Her yatırımın bir maliyeti var. Bütçeni yönet, aşamaları tamamla ve projeni kârla teslim et.");
         if(!hasLand){section("ARSA FIRSATI");card("ÇANKAYA  /  KONUT ALANI","Şehir merkezine yakın, gelişen bölgede ilk arsan.\n\nSatın alma: "+cash(650000));action("ARSAYI SATIN AL  ·  650.000 ₺",()->{if(money>=650000){money-=650000;hasLand=true;refresh();}else msg("Bütçen yetersiz. Gerekli tutar: "+cash(650000-money));});}
         else if(!project){section("PROJE KATALOĞU");card("AİLE APARTMANI  ·  3 KAT","Modern aile konutları\nTahmini satış: 2.650.000 ₺\nİnşaat maliyeti: 1.540.000 ₺");action("İNŞAATI BAŞLAT",()->{project=true;projectStage=0;refresh();});}
-        else {section("ŞANTİYE KONTROLÜ");card(projectName,stages[Math.min(projectStage,4)]+"\n\nAşama "+projectStage+" / 4  ·  "+(projectStage*25)+"% tamamlandı");if(projectStage<4)action("AŞAMAYI TAMAMLA  ·  "+cash(stageCosts[projectStage]),()->{int cost=stageCosts[projectStage];if(money>=cost){money-=cost;projectStage++;day+=2;refresh();}else msg("Bu aşama için "+cash(cost-money)+" daha gerekiyor.");});else action("PROJEYİ TESLİM ET  ·  +2.650.000 ₺",()->{money+=2650000;project=false;hasLand=false;projectStage=0;reputation+=8;level=Math.max(level,2);refresh();});}
+        else {section("ŞANTİYE KONTROLÜ");card(projectName,stages[Math.min(projectStage,4)]+"\n\nAşama "+projectStage+" / 4  ·  "+(projectStage*25)+"% tamamlandı");if(projectStage<4){if(workRunning)secondary("ŞANTİYE ÇALIŞIYOR · "+constructionProgress+"%",()->{});else action("ŞANTİYEYİ ÇALIŞTIR  ·  "+cash(stageCosts[projectStage]),()->{int cost=stageCosts[projectStage];if(money>=cost){money-=cost;constructionProgress=0;workRunning=true;save();show(screen);handler.postDelayed(workTick,1000);}else msg("Bu aşama için "+cash(cost-money)+" daha gerekiyor.");});}else action("PROJEYİ TESLİM ET  ·  +2.650.000 ₺",()->{money+=2650000;project=false;hasLand=false;projectStage=0;reputation+=8;level=Math.max(level,2);refresh();});}
         secondary("Şehir merkezine dön",()->show("home"));
     }
     void company(){

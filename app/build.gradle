@@ -1,0 +1,16 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'com.lionapp1.insaatkrali'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'com.lionapp1.insaatkrali'
+        minSdk 23
+        targetSdk 35
+        versionCode 1
+        versionName '0.1.0'
+    }
+}

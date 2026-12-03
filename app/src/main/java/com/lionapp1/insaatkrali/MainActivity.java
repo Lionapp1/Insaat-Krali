@@ -45,6 +45,7 @@ public class MainActivity extends Activity {
         sidebar=col();sidebar.setPadding(12,12,12,12);sidebar.setBackground(shape(panel,14));body.addView(sidebar,new LinearLayout.LayoutParams(190,-1));
         if(page.equals("home"))homeScreen();else if(page.equals("land"))landScreen();else if(page.equals("projects"))projectScreen();else if(page.equals("company"))companyScreen();else bankScreen();
         sideInfo();
+        setContentView(root);
     }
     void go(String p){page=p;render();}
     void title(String over,String headline,String sub){main.addView(txt(over.toUpperCase(new Locale("tr","TR")),10,gold,true));TextView h=txt(headline,22,white,true);LinearLayout.LayoutParams hp=new LinearLayout.LayoutParams(-1,-2);hp.topMargin=5;main.addView(h,hp);TextView d=txt(sub,12,muted,false);d.setPadding(0,5,0,12);main.addView(d);}
